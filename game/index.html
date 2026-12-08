@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Nusantara Cup — 11v11 Soccer Under the Lights</title>
+<style>
+  :root {
+    --gold: #ffd23f;
+    --ink: #0b1026;
+    --panel: rgba(10, 14, 32, 0.88);
+    --panel-line: rgba(255, 255, 255, 0.14);
+    --text: #f4f6ff;
+    --muted: #aab3d6;
+    --green: #7ed957;
+    --red: #ff5252;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); }
+  #app { position: fixed; inset: 0; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- HUD (in-match) ---------- */
+  #hud { position: absolute; inset: 0; pointer-events: none; display: none; }
+  #hud button { pointer-events: auto; }
+  .hud-scoreboard {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 12px;
+    padding: 6px 18px; text-align: center; min-width: 320px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+  }
+  .sb-teams { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  .sb-clock { font-size: 15px; font-weight: 700; color: var(--gold); display: inline-block; margin-right: 10px; }
+  .sb-half { font-size: 12px; color: var(--muted); display: inline-block; }
+  .hud-mode {
+    position: absolute; top: 12px; left: 14px; font-size: 12px; font-weight: 800;
+    letter-spacing: 2px; color: var(--gold); background: var(--panel);
+    border: 1px solid var(--panel-line); border-radius: 8px; padding: 6px 10px;
+  }
+  .hud-topright { position: absolute; top: 12px; right: 14px; display: flex; gap: 8px; }
+  .hud-btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--panel-line);
+    border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .hud-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .hud-btn.on { background: var(--gold); color: #1a1400; border-color: var(--gold); }
+  .hud-stats {
+    position: absolute; left: 14px; bottom: 14px; width: 232px;
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 12px; padding: 10px 12px;
+    font-size: 12px;
+  }
+  .hud-stats-title { font-weight: 800; letter-spacing: 1.5px; font-size: 11px; color: var(--gold); margin-bottom: 6px; }
+  .poss-bar { height: 8px; background: #263238; border-radius: 4px; overflow: hidden; }
+  .poss-fill { height: 100%; background: var(--gold); width: 50%; transition: width .3s; }
+  .poss-label { text-align: center; color: var(--muted); margin: 4px 0 6px; font-size: 11px; }
+  .stat-row { display: flex; justify-content: space-between; padding: 2px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+  .stat-row span:first-child, .stat-row span:last-child { font-weight: 700; min-width: 34px; text-align: center; }
+  .stat-key { color: var(--muted); }
+  .shotmap { display: block; margin-top: 8px; border-radius: 6px; width: 200px; height: 96px; }
+  .shotmap-label { font-size: 10px; color: var(--muted); margin-top: 3px; }
+  .hud-feed { position: absolute; right: 14px; top: 64px; width: 300px; }
+  .hud-commentary {
+    background: var(--panel); border: 1px solid var(--panel-line); border-left: 3px solid var(--gold);
+    border-radius: 10px; padding: 9px 12px; font-size: 13px; font-style: italic; margin-bottom: 8px;
+  }
+  .hud-events { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px; padding: 8px 10px; font-size: 12px; }
+  .ev { padding: 3px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+  .ev:first-child { border-top: none; }
+  .ev b { color: var(--gold); margin-right: 6px; }
+  .ev-goal { color: #ffe082; font-weight: 700; }
+  .ev-card { color: #ffcc80; }
+  .hud-crowd { position: absolute; right: 14px; top: 58%; transform: translateY(-50%); text-align: center; }
+  .crowd-label { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); font-weight: 800; margin-bottom: 4px; }
+  .crowd-track { width: 16px; height: 150px; background: rgba(255,255,255,0.12); border-radius: 8px; margin: 0 auto; overflow: hidden; display: flex; align-items: flex-end; }
+  .crowd-fill { width: 100%; background: linear-gradient(to top, #2f9e4f, var(--gold), var(--red)); height: 42%; transition: height .3s; }
+  .crowd-val { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+  .hud-playerbar {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 12px;
+    padding: 7px 10px; display: flex; align-items: center; gap: 8px; max-width: 780px;
+  }
+  .pb-name { font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .pb-pos { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .pb-stamina { width: 70px; height: 8px; background: #263238; border-radius: 4px; overflow: hidden; }
+  .pb-stamina-fill { height: 100%; background: var(--green); width: 100%; }
+  .pb-power { width: 84px; height: 10px; background: #263238; border-radius: 5px; overflow: hidden; }
+  .pb-power-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); width: 0%; }
+  .pb-power-label { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .pb-buttons { display: flex; gap: 5px; }
+  .pb-btn {
+    background: #1c2340; color: var(--text); border: 1px solid var(--panel-line);
+    border-radius: 8px; padding: 7px 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .pb-btn:hover { border-color: var(--gold); }
+  .pb-btn-shoot { background: #7a1f2b; border-color: #ff8a80; }
+  .hud-tactics {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px;
+    padding: 18px 20px; width: 420px; pointer-events: auto; box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  }
+  .hud-tactics-title { font-weight: 800; letter-spacing: 1px; color: var(--gold); margin-bottom: 10px; }
+  .tac-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  .tac-row span { color: var(--muted); margin-right: 4px; }
+  .tac-row button {
+    background: #1c2340; color: var(--text); border: 1px solid var(--panel-line);
+    border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .tac-row button.on { background: var(--gold); color: #1a1400; }
+  .hud-hint {
+    position: absolute; top: 48px; left: 14px; max-width: 270px; text-align: left;
+    font-size: 11px; color: rgba(255,255,255,0.6); line-height: 1.5;
+    background: rgba(10,14,32,0.6); border-radius: 8px; padding: 6px 8px;
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- Screens (menu / tables / full-time) ---------- */
+  #screens { position: absolute; inset: 0; pointer-events: none; }
+  .screen {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; pointer-events: auto; padding: 24px;
+    background: radial-gradient(ellipse at 50% 30%, rgba(20,28,64,0.88), rgba(8,10,26,0.94));
+    overflow-y: auto;
+  }
+  .screen-menu { background: linear-gradient(180deg, rgba(8,10,26,0.55), rgba(8,10,26,0.92)); }
+  .menu-kicker { font-size: 12px; letter-spacing: 4px; color: var(--gold); font-weight: 800; }
+  .menu-title {
+    font-size: 84px; line-height: 0.95; margin: 8px 0 10px; text-align: center; font-weight: 900;
+    letter-spacing: 2px; color: #fff;
+    text-shadow: 0 0 34px rgba(255,210,63,0.45), 0 4px 0 rgba(0,0,0,0.4);
+  }
+  .menu-sub { max-width: 640px; text-align: center; color: #d5dbf2; font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+  .menu-modes { display: flex; flex-direction: column; gap: 8px; width: 460px; }
+  .menu-btn {
+    background: linear-gradient(180deg, #2a3358, #1c2340); color: var(--text);
+    border: 1px solid var(--panel-line); border-radius: 10px; padding: 12px 16px;
+    font-size: 15px; font-weight: 700; cursor: pointer; text-align: left;
+  }
+  .menu-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .menu-btn.ghost { background: transparent; }
+  .menu-pick { margin-top: 16px; width: 460px; }
+  .menu-pick-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 800; margin-bottom: 6px; }
+  .club-row, .dif-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .club-chip, .dif-row button {
+    background: #1c2340; color: var(--text); border: 1px solid var(--panel-line);
+    border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .club-chip .club-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; }
+  .club-chip.on, .dif-row button.on { background: var(--gold); color: #1a1400; border-color: var(--gold); }
+  .menu-controls { margin-top: 16px; max-width: 640px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .screen-title { font-size: 40px; font-weight: 900; letter-spacing: 2px; margin: 0 0 14px; text-align: center; }
+  .screen-body { width: min(680px, 94vw); }
+  .screen-body h3 { color: var(--gold); letter-spacing: 2px; font-size: 13px; margin: 16px 0 6px; }
+  .screen-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+  .league-table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--panel); border-radius: 10px; overflow: hidden; }
+  .league-table th, .league-table td { padding: 7px 10px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .league-table th { color: var(--gold); font-size: 12px; letter-spacing: 1px; }
+  .league-table td:nth-child(2) { text-align: left; }
+  .league-table tr.me td { background: rgba(255,210,63,0.14); font-weight: 700; }
+  .fixtures div { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px; }
+  .scorers div { padding: 3px 0; font-size: 14px; }
+  .ft-score { font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 12px; }
+  .ft-stats div { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 14px; }
+  .ft-scorers { margin-top: 12px; font-size: 14px; }
+  .ft-motm { margin-top: 14px; font-size: 15px; color: var(--gold); }
+  .cer-club { font-size: 34px; font-weight: 900; text-align: center; color: var(--gold); }
+  .cer-text { text-align: center; max-width: 520px; margin: 12px auto; line-height: 1.6; color: #d5dbf2; }
+  .cer-trophy { font-size: 90px; text-align: center; }
+  @media (max-width: 900px) {
+    .menu-title { font-size: 52px; }
+    .hud-feed { display: none; }
+    .hud-stats { width: 190px; }
+    .hud-playerbar { min-width: 0; width: 94vw; flex-wrap: wrap; }
+    .hud-hint { display: none; }
+    .sb-teams { font-size: 17px; }
+    .hud-scoreboard { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Nusantara Cup: 11v11 soccer under the lights"></canvas>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="hud"></div>
+  <div id="screens"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
