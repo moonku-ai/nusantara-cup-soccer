@@ -1,8 +1,11 @@
 # Nusantara Cup — 11v11 Soccer Under the Lights
 
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![make.fun bounty](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![Rank](https://make.fun/badge/moonku-ai/nusantara-cup-soccer/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![Reward](https://make.fun/badge/moonku-ai/nusantara-cup-soccer/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![Rank](https://make.fun/badge/best-soccer-game-20261207-1600/moonku-ai/nusantara-cup-soccer/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+[![Reward](https://make.fun/badge/best-soccer-game-20261207-1600/moonku-ai/nusantara-cup-soccer/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Game](https://img.shields.io/badge/game-11v11%20soccer-green)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 
 **Nusantara Cup** is a complete 11-a-side football game played in a night stadium under floodlights, built for the [make.fun best soccer game bounty](https://make.fun/bounty/best-soccer-game-20261207-1600). Eight original Indonesian clubs compete across five modes. No libraries, no network requests, no build step — plain static files under `game/`.
 
